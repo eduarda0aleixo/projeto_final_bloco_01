@@ -1,9 +1,18 @@
 import readlinesync = require("readline-sync");
 import { colors } from "./src/util/Colors";
+import { Eletronico } from "./src/model/Eletronico";
+import { Acessorio } from "./src/model/Acessorio";
 
 export function main(){
 
     let opcao: number;
+
+    //Teste Classes
+    let testEletronico = new Eletronico(1, "Smartphone", 2000, 10, "Samsung", "S23", "Bivolt", 12);
+    let testAcessorio = new Acessorio(2, "Capa para Fone de Ouvido", 50, 30, "Preto", "Silicone", "Capa");
+
+    testEletronico.visualizar();
+    testAcessorio.visualizar();
 
     while(true){
         console.log(colors.bg.black, colors.fg.blue,
