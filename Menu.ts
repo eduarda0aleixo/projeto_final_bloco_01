@@ -72,10 +72,21 @@ export function main(){
         switch (opcao) {
             case 1:
                 console.log(colors.fg.whitestrong, "\n\nCadastrar Produto\n\n", colors.reset);
-
+                try{
                 nome = readlinesync.question("Digite o nome do produto: ");
+                if(!nome || nome.trim() === ""){
+                    throw new Error("O Nome do produto não pode ser vazio!");
+                };
+
                 preco = readlinesync.questionFloat("Digite o preço do produto (R$): ");
+                if (preco <= 0) {
+                    throw new Error("Preço deve ser maior que zero!");
+                }
+
                 estoque = readlinesync.questionInt("Digite a quantidade em estoque: ");
+                if (estoque < 0) {
+                    throw new Error("Estoque não pode ser negativo!");
+                }
 
                 console.log("\nTipo do produto:");
                 let tipoEscolha = readlinesync.keyInSelect(tiposProdutos, "Escolha: ") + 1;
@@ -98,7 +109,14 @@ export function main(){
                     let novoAcessorio = new Acessorio(produtos.gerarId(), nome, preco, estoque, cor, material, tipo);
                     
                     produtos.cadastrar(novoAcessorio);
+                } else {
+                    throw new Error("Operação cancelada pelo usuário")
                 }
+
+            } 
+            catch (error) {
+                console.log(error);
+            }
 
 
                 keyPress();
