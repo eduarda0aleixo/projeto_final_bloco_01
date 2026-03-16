@@ -2,17 +2,42 @@ import readlinesync = require("readline-sync");
 import { colors } from "./src/util/Colors";
 import { Eletronico } from "./src/model/Eletronico";
 import { Acessorio } from "./src/model/Acessorio";
+import { ProdutoController } from "./src/controller/ProdutoController";
 
 export function main(){
 
     let opcao: number;
 
-    //Teste Classes
-    let testEletronico = new Eletronico(1, "Smartphone", 2000, 10, "Samsung", "S23", "Bivolt", 12);
-    let testAcessorio = new Acessorio(2, "Capa para Fone de Ouvido", 50, 30, "Preto", "Silicone", "Capa");
+    let produtos: ProdutoController = new ProdutoController();
 
-    testEletronico.visualizar();
-    testAcessorio.visualizar();
+    let id, preco, estoque, garantiaMeses, quantidade: number;
+    let nome, marca, modelo, voltagem, cor, material, tipo: string;
+    const tiposProdutos = ['Eletrônico', 'Acessório'];
+
+    //Teste Classes
+    let eletronico1 = new Eletronico(
+        produtos.gerarId(), "Smartphone Galaxy", 1999.99, 10, 
+        "Samsung", "S23", "Bivolt", 12
+    );
+    produtos.cadastrar(eletronico1);
+
+    let eletronico2 = new Eletronico(
+        produtos.gerarId(), "Notebook Dell", 3500.00, 5, 
+        "Dell", "Inspiron", "Bivolt", 24
+    );
+    produtos.cadastrar(eletronico2);
+
+    let acessorio1 = new Acessorio(
+        produtos.gerarId(), "Capa de Silicone", 58.90, 30,
+        "Preto", "Silicone", "Capa"
+    );
+    produtos.cadastrar(acessorio1);
+
+    let acessorio2 = new Acessorio(
+        produtos.gerarId(), "Fone Bluetooth", 70.00, 15,
+        "Branco", "Plástico", "Fone"
+    );
+    produtos.cadastrar(acessorio2);
 
     while(true){
         console.log(colors.bg.black, colors.fg.blue,
@@ -48,35 +73,128 @@ export function main(){
             case 1:
                 console.log(colors.fg.whitestrong, "\n\nCadastrar Produto\n\n", colors.reset);
 
+                nome = readlinesync.question("Digite o nome do produto: ");
+                preco = readlinesync.questionFloat("Digite o preço do produto (R$): ");
+                estoque = readlinesync.questionInt("Digite a quantidade em estoque: ");
+
+                console.log("\nTipo do produto:");
+                let tipoEscolha = readlinesync.keyInSelect(tiposProdutos, "Escolha: ") + 1;
+                
+                if (tipoEscolha === 1) { 
+                    marca = readlinesync.question("Digite a marca: ");
+                    modelo = readlinesync.question("Digite o modelo: ");
+                    voltagem = readlinesync.question("Digite a voltagem (110V, 220V, Bivolt): ");
+                    garantiaMeses = readlinesync.questionInt("Digite a garantia (em meses): ");
+                    
+                    let novoEletronico = new Eletronico(produtos.gerarId(), nome, preco, estoque, marca, modelo, voltagem, garantiaMeses);
+                    
+                    produtos.cadastrar(novoEletronico);
+                    
+                } else if (tipoEscolha === 2) { 
+                    cor = readlinesync.question("Digite a cor: ");
+                    material = readlinesync.question("Digite o material: ");
+                    tipo = readlinesync.question("Digite o tipo do acessório (Capa, Fone, Película, etc): ");
+                    
+                    let novoAcessorio = new Acessorio(produtos.gerarId(), nome, preco, estoque, cor, material, tipo);
+                    
+                    produtos.cadastrar(novoAcessorio);
+                }
+
+
                 keyPress();
                 break;
+
             case 2:
                 console.log(colors.fg.whitestrong, "\n\nListar todos os Produtos\n\n", colors.reset);
 
+                produtos.listarTodas();
+
                 keyPress();
                 break;
+
             case 3:
                 console.log(colors.fg.whitestrong, "\n\nConsultar Produtos por ID\n\n", colors.reset);
 
+                id = readlinesync.questionInt("Digite o ID do produto: ");
+                produtos.procurarPorId(id);
+
                 keyPress();
                 break;
+
             case 4:
                 console.log(colors.fg.whitestrong,"\n\nAtualizar Produto\n\n", colors.reset);
 
+                id = readlinesync.questionInt("Digite o ID do produto que deseja atualizar: ");
+                let produto = produtos.buscarNoArray(id);
+
+                if(produto){
+
+                    console.log("\n DADOS ATUAIS DO PRODUTO:");
+                    produto.visualizar();
+                    console.log("\n--- DIGITE OS NOVOS DADOS ---");
+
+                    let novoNome = readlinesync.question("Digite o novo nome: ");
+                    let novoPreco = readlinesync.questionFloat("Digite o novo preço (R$): ");
+                    let novoEstoque = readlinesync.questionInt("Digite a nova quantidade em estoque: ");
+                    
+                    if (produto instanceof Eletronico) {
+                    
+                        let novaMarca = readlinesync.question("Digite a nova marca: ");
+                        let novoModelo = readlinesync.question("Digite o novo modelo: ");
+                        let novaVoltagem = readlinesync.question("Digite a nova voltagem (110V, 220V, Bivolt): ");
+                        let novaGarantia = readlinesync.questionInt("Digite a nova garantia (em meses): ");
+                        
+                        let produtoAtualizado = new Eletronico(id, novoNome, novoPreco, novoEstoque, novaMarca, novoModelo, novaVoltagem, novaGarantia);
+                        
+                        produtos.atualizar(produtoAtualizado);
+                        
+                    } else if (produto instanceof Acessorio) {
+
+                        let novaCor = readlinesync.question("Digite a nova cor: ");
+                        let novoMaterial = readlinesync.question("Digite o novo material: ");
+                        let novoTipo = readlinesync.question("Digite o novo tipo do acessório (Capa, Fone, Película, etc): ");
+
+                        let produtoAtualizado = new Acessorio(id, novoNome, novoPreco, novoEstoque, novaCor, novoMaterial, novoTipo);
+                    
+                        produtos.atualizar(produtoAtualizado);
+                    }
+                } else {
+                    console.log(colors.fg.red, `\nProduto ID ${id} não encontrado!`, colors.reset);
+                }
+                
                 keyPress();
                 break;
+
             case 5:
                 console.log(colors.fg.whitestrong, "\n\nDeletar Produto\n\n", colors.reset);
 
-                keyPress();
-                break;
-            case 6:
-                console.log(colors.fg.whitestrong, "\n\nComprar Produto\n\n", colors.reset);
+                id = readlinesync.questionInt("Digite o ID do produto que deseja deletar: ");
+                
+                produtos.deletar(id);
 
                 keyPress();
                 break;
+
+            case 6:
+                console.log(colors.fg.whitestrong, "\n\nComprar Produto\n\n", colors.reset);
+
+                id = readlinesync.questionInt("Digite o ID do produto que deseja comprar: ");
+
+                quantidade = readlinesync.questionInt("Digite a quantidade desejada: ");
+                
+                produtos.comprar(id, quantidade);
+                
+                keyPress();
+                break;
+
             case 7:
                 console.log(colors.fg.whitestrong, "\n\nRepor Estoque\n\n", colors.reset);
+
+                id = readlinesync.questionInt("Digite o ID do produto para repor estoque: ");
+                
+                quantidade = readlinesync.questionInt("Digite a quantidade a adicionar: ");
+                
+                produtos.repor(id, quantidade);
 
                 keyPress();
                 break;
