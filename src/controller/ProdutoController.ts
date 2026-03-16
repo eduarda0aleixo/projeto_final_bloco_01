@@ -1,3 +1,5 @@
+import { Acessorio } from "../model/Acessorio";
+import { Eletronico } from "../model/Eletronico";
 import { Produto } from "../model/Produto";
 import { ProdutoRepository } from "../repository/ProdutoRepository";
 import { colors } from "../util/Colors";
@@ -23,6 +25,16 @@ export class ProdutoController implements ProdutoRepository{
             produto.visualizar();
         }
     }
+
+    listarPorCategoria(tipo: number): void {
+        let filtrados = this.listaProduto.filter(item => {
+            if (tipo === 1) return item instanceof Eletronico;
+            if (tipo === 2) return item instanceof Acessorio;
+            return false;
+        });
+    
+    filtrados.forEach(p => p.visualizar());
+}
 
     cadastrar(produto: Produto): void {
         this.listaProduto.push(produto);

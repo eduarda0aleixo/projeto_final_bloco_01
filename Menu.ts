@@ -55,14 +55,15 @@ export function main(){
         console.log("            5 - Deletar Produto                      ");
         console.log("            6 - Comprar Produto                      ");
         console.log("            7 - Repor estoque                        ");
-        console.log("            8 - Sair                                 ");
+        console.log("            8 - Listar por Categoria                 ");
+        console.log("            9 - Sair                                 ");
         console.log("                                                     ");
         console.log("*****************************************************");
         console.log("                                                     ", colors.reset);
 
         opcao = readlinesync.questionInt("Entre com a opção desejada: ");
 
-        if (opcao == 8) {
+        if (opcao == 9) {
             console.log(colors.bg.black, colors.fg.magentastrong, "\nELETROHOUSE - O universo tec que você precisa!");
             sobre();
             console.log(colors.reset, "");
@@ -213,6 +214,16 @@ export function main(){
                 quantidade = readlinesync.questionInt("Digite a quantidade a adicionar: ");
                 
                 produtos.repor(id, quantidade);
+
+                keyPress();
+                break;
+
+            case 8:
+                console.log("\n\nLISTAR POR CATEGORIA\n\n");
+                console.log("1 - Apenas Eletrônicos");
+                console.log("2 - Apenas Acessórios");
+                let cat = readlinesync.questionInt("Escolha: ");
+                produtos.listarPorCategoria(cat);
 
                 keyPress();
                 break;
